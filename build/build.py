@@ -8,6 +8,7 @@ from m_ganesha import GANESHA
 from m_hanuman import HANUMAN
 from m_durga import DURGA
 from m_argala import ARGALA
+from m_vagdevi import VAGDEVI
 raw=json.load(open('raw.json')); rr=json.load(open('rudram_raw.json'))
 FIX=[('.h',''),('\\','')]
 def prep(s):
@@ -116,8 +117,13 @@ units=[]
 for i,(r,(m,g)) in enumerate(zip(raw['argala'],ARGALA['v'])):
     units.append(mkunit(r['it'],'Verse %d'%(i+1),m,g,num(i+1)))
 out.append({'id':'argala','name':'Argala Stotram','dev':'अर्गलास्तोत्रम्','tel':'అర్గలాస్తోత్రమ్','by':'Markandeya Purana · Durga Saptashati','intro':ARGALA['intro'],'refrain':ARGALA['refrain'],'groups':[{'name':'Invocation · 1–2','units':units[:2]},{'name':'Prayers · 3–26','units':units[2:26]},{'name':'Phalashruti · 27','units':units[26:]}]})
+# Vagdevi Stavah
+units=[]
+for i,(r,(m,g)) in enumerate(zip(raw['vagdevi'],VAGDEVI['v'])):
+    units.append(mkunit(r['it'],'Verse %d'%(i+1),m,g,num(i+1)))
+out.append({'id':'vagdevi','name':'Vagdevi Stavah','dev':'वाग्देवीस्तवः','tel':'వాగ్దేవీస్తవః','by':'Sacchidananda Shivabhinava Nrisimha Bharati · Sringeri','intro':VAGDEVI['intro'],'refrain':VAGDEVI['refrain'],'note':'Also written Vagdevi Sthavam or Vagdevi Stavam.','groups':[{'name':'Verses','units':units}]})
 # reorder: Rudram, Guru, Aditya, Bhujangam (user's order)
-order={'ganesha':-1,'rudram':0,'guru':1,'aditya':2,'bhujangam':3,'shambhu':4,'subashtakam':5,'hanuman':6,'durga':7,'argala':8}
+order={'ganesha':-1,'rudram':0,'guru':1,'aditya':2,'bhujangam':3,'shambhu':4,'subashtakam':5,'hanuman':6,'durga':7,'argala':8,'vagdevi':9}
 out.sort(key=lambda x:order[x['id']])
 json.dump(out,open('data.json','w'),ensure_ascii=False,separators=(',',':'))
 for s in out:

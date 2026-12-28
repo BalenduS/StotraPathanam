@@ -110,6 +110,9 @@ av2=[]
 for n,chk in verses_from(b, r'\.\.\s*(\d+)\s*\.\.'):
     av2.append({'n':int(n),'it':[l.strip() for l in chk.split('\n') if l.strip()]})
 res['argala']=av2
+# Vagdevi Stavah (Sringeri)
+b=clean(body('vAgdevIstavaH.itx').split('\\endtitles ##',1)[1].split('|| iti')[0])
+res['vagdevi']=[{'n':int(n),'it':[l.strip() for l in chk.split('\n') if l.strip()]} for n,chk in verses_from(b)]
 json.dump(res,open('raw.json','w'),ensure_ascii=False,indent=1)
 for k,v in res.items():
     print(k,len(v))

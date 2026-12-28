@@ -1,6 +1,6 @@
 # Stotra Pathashala
 
-A small web app for learning ten stotras verse by verse, in Devanagari and Telugu, with meanings.
+A small web app for learning eleven stotras verse by verse, in Devanagari and Telugu, with meanings.
 
 **Live:** https://balendus.github.io/StotraPathanam/
 
@@ -16,11 +16,12 @@ A small web app for learning ten stotras verse by verse, in Devanagari and Telug
 | Hanuman Chalisa (Awadhi) | Goswami Tulsidas | 2 dohas + 40 chaupais + closing doha |
 | Durga Suktam | Taittiriya Aranyaka (Mahanarayana Upanishad) | 7 mantras + Durga Gayatri |
 | Argala Stotram | Markandeya Purana (recited before the Durga Saptashati) | 27 verses |
+| Vagdevi Stavah | Sri Sacchidananda Shivabhinava Nrisimha Bharati, Sringeri | 3 verses |
 
 ## Features
 
 - Switch between Devanagari, Telugu, or both
-- Meaning for every verse, plus key-word meanings for Ganesha Pancharatnam, Guru Ashtakam, Aditya Hrudayam, Karthikeya Bhujangam, Shiva Stuti, Subrahmanya Ashtakam, Durga Suktam and Argala Stotram (Hanuman Chalisa has verse meanings)
+- Meaning for every verse, plus key-word meanings for Ganesha Pancharatnam, Guru Ashtakam, Aditya Hrudayam, Karthikeya Bhujangam, Shiva Stuti, Subrahmanya Ashtakam, Durga Suktam, Argala Stotram and Vagdevi Stavah (Hanuman Chalisa has verse meanings)
 - **Test recall** mode: blurs the verse except its first line; tap a line to check yourself
 - Mark verses as *Learning* or *Memorised*, review the ones in progress, resume where you left off
 - Adjustable text size, light and dark themes
