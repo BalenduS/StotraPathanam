@@ -23,6 +23,7 @@ A small web app for learning eleven stotras verse by verse, in Devanagari and Te
 - Switch between Devanagari, Telugu, or both
 - Meaning for every verse, plus key-word meanings for Ganesha Pancharatnam, Guru Ashtakam, Aditya Hrudayam, Karthikeya Bhujangam, Shiva Stuti, Subrahmanya Ashtakam, Durga Suktam, Argala Stotram and Vagdevi Stavah (Hanuman Chalisa has verse meanings)
 - **Test recall** mode: blurs the verse except its first line; tap a line to check yourself
+- **Sing along** (Vagdevi Stavah): plays the Sangeeta Sharada recording in YouTube's own embedded player and highlights each word as it is sung, with its meaning. Practise the full song, line by line or word by word (the video pauses for your turn, then repeats), at 1×, 0.75× or 0.5×. Word times are in `build/song_vagdevi.py`; the recording itself is not in this repo
 - Mark verses as *Learning* or *Memorised*, review the ones in progress, resume where you left off
 - Adjustable text size, light and dark themes
 - Progress is saved in your browser's local storage (per device)

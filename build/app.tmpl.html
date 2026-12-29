@@ -142,6 +142,43 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .size{display:inline-flex;gap:4px}
 .size button{width:36px;height:36px;border-radius:50%;border:1px solid var(--rule);background:var(--leaf);font-weight:700}
 .settings{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:10px}
+/* sing along: player and current word stay put, lyrics move under them */
+.stick{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--ground);margin-inline:-16px;padding:0 16px 10px;border-bottom:1px solid var(--rule)}
+.stick .bar{position:static;margin:0;padding-inline:0}
+.yt{aspect-ratio:16/9;width:100%;min-height:200px;max-height:42vh;border-radius:12px;overflow:hidden;background:#000;color:#fff;display:grid;place-items:center;text-align:center;font-size:.9rem}
+.yt iframe{width:100%;height:100%;border:0;display:block}
+.yt a{color:#fff}
+.now{display:grid;gap:0;text-align:center;min-height:104px;align-content:center;margin-top:8px}
+.now .w{font-size:1.7rem;line-height:1.45}.now .w.dev{font-family:var(--f-dev)}.now .w.tel{font-family:var(--f-tel)}
+.now .r{font-family:var(--f-read);font-style:italic;color:var(--muted);font-size:.95rem}
+.now .m{font-family:var(--f-read);font-size:1.05rem}
+.turn{height:4px;border-radius:2px;background:var(--rule);overflow:hidden;margin-top:6px;visibility:hidden}
+.turn.on{visibility:visible}.turn i{display:block;height:100%;width:0;background:var(--done)}
+.songhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
+.songhead .seg button{min-width:40px}
+.lyr{display:grid;gap:12px;text-align:center;margin-top:14px}
+.ln{min-width:0;overflow-wrap:anywhere;color:var(--muted);transition:color .2s}
+.ln.on{color:var(--ink)}
+.ln p{margin:0;font-size:var(--chant);line-height:1.75}
+.ln .dev{font-family:var(--f-dev)}.ln .tel{font-family:var(--f-tel)}
+.ln p + p{font-size:calc(var(--chant)*.9)}
+.ln span[data-w]{cursor:pointer;border-radius:4px}
+.ln span.cur{background:var(--kumkum);color:#fff;padding:.2em 3px .26em;margin-inline:-3px}
+.ln b{font-weight:400;white-space:nowrap}
+.nudge{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:22px;font-size:.86rem;color:var(--muted);flex-wrap:wrap}
+.nudge button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--rule);background:var(--leaf);color:var(--ink);font-weight:600}
+.credit{font-size:.84rem;color:var(--muted);text-align:center;margin-top:14px}.credit a{color:var(--kumkum)}
+.wrap.sing{padding-bottom:190px}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--ground);border-top:1px solid var(--rule);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+.dock .in{max-width:640px;margin:0 auto;display:grid;gap:10px}
+.dock .seg{display:grid;grid-template-columns:repeat(3,1fr)}.dock .seg button{min-height:40px;padding-inline:4px}
+.dock .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr) 62px;gap:8px}
+.dock .row button{min-height:48px;border-radius:12px;font-weight:700;border:1px solid var(--rule);background:var(--leaf);padding:0 6px}
+.dock .row .play{background:var(--kumkum);color:#fff;border-color:var(--kumkum)}
+.dock .row .sp{font-variant-numeric:tabular-nums}
+:root[data-theme="dark"] :is(.dock .row .play,.ln span.cur){color:#1A0E0C}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.dock .row .play,.ln span.cur){color:#1A0E0C}}
+@media (max-height:700px){.now{min-height:84px}.now .r{display:none}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 
@@ -174,6 +211,7 @@ function titleIn(s){return S.script==='tel'?`<span style="font-family:var(--f-te
 
 /* ---------- Home ---------- */
 function home(){
+  stopSing();
   nav.hidden=true;
   let resume='';
   if(S.last&&byId(S.last.sid)){const s=byId(S.last.sid),x=FLAT[s.id][S.last.i];if(x)resume=`<button class="resume" type="button" data-open="${s.id}" data-i="${x.i}"><div><b>Continue ${esc(s.name)}</b><span>${esc(x.g.name)} · ${esc(x.u.label)}</span></div><span class="go">Resume →</span></button>`}
@@ -194,13 +232,14 @@ function home(){
 
 /* ---------- Stotra overview ---------- */
 function overview(sid){
+  stopSing();
   nav.hidden=true;const s=byId(sid),c=counts(sid);
   let gi=0;
   app.innerHTML=`<div class="bar"><button class="back" type="button" data-home>← All</button><div class="t"></div>${scriptSeg()}</div>
   <header class="head"><div class="sc">${titleIn(s)}</div><h2>${esc(s.name)} · ${esc(s.by)}</h2>${s.note?`<p class="intro" style="margin:0;color:var(--muted)">${esc(s.note)}</p>`:''}<p class="intro">${esc(s.intro)}</p>
   ${s.refrain?`<div class="refrain"><span class="eyebrow">Refrain</span><br>${esc(s.refrain)}</div>`:''}
   <div class="stats"><span class="chip m"><span class="dot"></span>${c.m} memorised</span><span class="chip l"><span class="dot"></span>${c.l} learning</span><span class="chip"><span class="dot"></span>${c.n-c.m-c.l} new</span></div>
-  <div class="startrow"><button class="btn" type="button" data-learn="${firstUnlearned(sid)}">${c.m+c.l?'Continue learning':'Start at the beginning'}</button>${c.l?`<button class="btn ghost" type="button" data-review>Review ${c.l} in progress</button>`:''}</div></header>
+  <div class="startrow"><button class="btn" type="button" data-learn="${firstUnlearned(sid)}">${c.m+c.l?'Continue learning':'Start at the beginning'}</button>${s.song?`<button class="btn ghost" type="button" data-sing="0">♪ Sing along</button>`:''}${c.l?`<button class="btn ghost" type="button" data-review>Review ${c.l} in progress</button>`:''}</div></header>
   ${s.groups.map(g=>{const xs=FLAT[sid].filter(x=>x.g===g);const m=xs.filter(x=>st(sid,x.i)===2).length;
    return `<section class="group"><h3><span>${esc(g.name)}</span><small>${m}/${xs.length}</small></h3>${g.theme?`<p class="theme">${esc(g.theme)}</p>`:''}
    <div class="units">${xs.map(x=>{const v=st(sid,x.i);const lab=x.u.label.replace(/^Verse /,'').replace(/^Anuvaka /,'').replace(/^Closing ?/,'C').replace('Phalashruti','Phala');return `<button type="button" class="u ${v===1?'l':v===2?'m':''}" data-learn="${x.i}" aria-label="${esc(x.u.label)}${v===2?', memorised':v===1?', learning':''}">${esc(lab||'C')}</button>`}).join('')}</div></section>`}).join('')}`;
@@ -230,6 +269,7 @@ function drawReader(){
     <button class="tool" type="button" data-hide aria-pressed="${R.hide}">${R.hide?'Show text':'Test recall'}</button>
     <button class="tool" type="button" data-meaning aria-pressed="${S.meaning}">Meaning</button>
     ${u.g?`<button class="tool" type="button" data-words aria-pressed="${S.words}">Word meanings</button>`:''}
+    ${s.song?`<button class="tool" type="button" data-sing="${R.i}">♪ Sing along</button>`:''}
    </div>
    ${S.meaning?`<section class="meaning"><span class="eyebrow">Meaning</span><p>${esc(u.m)}</p>${gl}</section>`:(gl?`<section class="meaning">${gl}</section>`:'')}
    <div class="status"><button type="button" class="l" data-st="1" aria-pressed="${v===1}">${v===1?'✓ ':''}Learning</button><button type="button" class="m" data-st="2" aria-pressed="${v===2}">${v===2?'✓ ':''}Memorised</button></div>
@@ -243,7 +283,98 @@ function step(d){const seq=R.list||FLAT[R.sid].map(a=>a.i),p=seq.indexOf(R.i)+d;
 document.getElementById('prev').onclick=()=>step(-1);
 document.getElementById('next').onclick=()=>step(1);
 
-function rerender(){if(nav.hidden===false&&R.sid)drawReader();else if(cur.view==='ov')overview(cur.sid);else home()}
+/* ---------- Sing along ---------- */
+let G=null; // running session
+function stopSing(){if(!G)return;clearInterval(G.tick);try{G.p&&G.p.destroy&&G.p.destroy()}catch(e){}const d=document.getElementById('dock');if(d)d.remove();app.classList.remove('sing');G=null}
+function loadYT(cb,fail){
+  if(window.YT&&YT.Player)return cb();
+  (window.__yt=window.__yt||[]).push(cb);
+  if(window.__yt.length>1&&document.getElementById('ytapi'))return;
+  window.onYouTubeIframeAPIReady=()=>{const q=window.__yt;window.__yt=[];q.forEach(f=>f())};
+  const s=document.createElement('script');s.id='ytapi';s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{s.remove();window.__yt=[];fail()};document.head.appendChild(s);
+}
+function sing(sid,unit){
+  stopSing();const s=byId(sid),song=s.song;
+  cur={view:'sing',sid};R.sid=null;nav.hidden=true;S.sing=Object.assign({mode:'song',rate:1,off:0},S.sing);
+  const me=G={sid,song,seq:song.seq,k:0,shown:-2,verse:-1,base:0,at:0,raw:-1,state:-1,turn:null,ready:false,p:null};
+  me.end=me.seq.map((q,i)=>{const n=me.seq[i+1],stop=song.ends[q[0]];return stop!==undefined&&(!n||n[0]!==q[0])?stop:n[2]});
+  me.k=me.seq.findIndex(q=>song.play[q[0]][0]===(unit||0));
+  app.classList.add('sing');
+  app.innerHTML=`<div class="stick"><div class="bar"><button class="back" type="button" data-ov="${sid}">← ${esc(s.name)}</button><div class="t"></div>${scriptSeg()}</div>
+   <div class="yt" id="yt"><span>Loading the recording…</span></div>
+   <div class="now" id="now"></div><div class="turn" id="turn"><i></i></div></div>
+   <div class="songhead"><b id="where"></b><div class="seg" role="group" aria-label="Verse">${[...new Set(song.play.map(x=>x[0]))].map(v=>`<button type="button" data-v="${v}">${v+1}</button>`).join('')}</div></div>
+   <div class="lyr" id="lyr"></div>
+   <div class="nudge"><span>Highlight out of step?</span><button type="button" data-n="-0.1">Earlier</button><span id="off"></span><button type="button" data-n="0.1">Later</button></div>
+   <p class="credit">${esc(song.by)}<br><a href="https://youtu.be/${song.yt}" target="_blank" rel="noopener">Open on YouTube</a></p>`;
+  const d=document.createElement('div');d.className='dock';d.id='dock';
+  d.innerHTML=`<div class="in"><div class="seg" role="group" aria-label="Practice mode">${[['song','Full song'],['line','Line by line'],['word','Word by word']].map(m=>`<button type="button" data-mode="${m[0]}">${m[1]}</button>`).join('')}</div>
+   <div class="row"><button type="button" id="gp" aria-label="Previous">◀ Back</button><button type="button" class="play" id="gplay">Play</button><button type="button" id="gn" aria-label="Next">Next ▶</button><button type="button" class="sp" id="gs" aria-label="Speed"></button></div></div>`;
+  document.body.appendChild(d);
+  bind(sid);
+  const $=id=>document.getElementById(id);
+  d.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{S.sing.mode=b.dataset.mode;save();endTurn();dockState();if(playing())go(first(me.k))});
+  $('gplay').onclick=()=>{if(!me.ready)return;if(me.turn||playing()){endTurn();me.p.pauseVideo();return}
+    const t=est(),q=me.seq[me.k];S.sing.mode!=='song'||t<me.seq[0][2]-6||t<q[2]-.5||t>me.end[me.k]?go(first(me.k)):me.p.playVideo()};
+  $('gp').onclick=()=>move(-1);$('gn').onclick=()=>move(1);
+  $('gs').onclick=()=>{const r=[1,.75,.5];S.sing.rate=r[(r.indexOf(S.sing.rate)+1)%3];save();if(me.ready)me.p.setPlaybackRate(S.sing.rate);dockState()};
+  app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(me.seq.findIndex(q=>song.play[q[0]][0]===+b.dataset.v)));
+  app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{S.sing.off=Math.max(-2,Math.min(2,+(S.sing.off+ +b.dataset.n).toFixed(1)));save();dockState()});
+  dockState();drawSing();
+  const fail=()=>{if(G===me)$('yt').innerHTML=`<span>The recording didn’t load.<br><a href="https://youtu.be/${song.yt}" target="_blank" rel="noopener">Open it on YouTube</a></span>`};
+  loadYT(()=>{if(G!==me)return;$('yt').innerHTML='<div id="ytp"></div>';
+    me.p=new YT.Player('ytp',{videoId:song.yt,width:'100%',height:'100%',playerVars:{playsinline:1,rel:0,start:Math.max(0,Math.floor(me.seq[me.k][2])-2)},
+      events:{onReady:()=>{me.ready=true;me.p.setPlaybackRate(S.sing.rate)},onError:fail,
+        onStateChange:e=>{me.state=e.data;if(e.data===1){me.raw=-1;if(me.p.getPlaybackRate()!==S.sing.rate)me.p.setPlaybackRate(S.sing.rate)}dockState()}}})},fail);
+  me.tick=setInterval(tick,60);window.scrollTo(0,0);
+}
+const playing=()=>G&&(G.state===1||G.state===3);
+/* YouTube reports its clock a few times a second; run our own between reports */
+function est(){const g=G,r=g.p&&g.p.getCurrentTime?g.p.getCurrentTime()||0:0,n=performance.now();
+  if(g.hold&&n<g.hold&&Math.abs(r-g.base)>1)return g.base;
+  if(r!==g.raw){g.raw=r;g.base=r;g.at=n}
+  return g.state===1?g.base+Math.min(1,(n-g.at)/1000)*S.sing.rate:g.base}
+const lineOf=k=>G.seq[k][0];
+function first(k){if(S.sing.mode==='word')return k;while(k>0&&lineOf(k-1)===lineOf(k))k--;return k}
+function last(k){if(S.sing.mode==='word')return k;while(k<G.seq.length-1&&lineOf(k+1)===lineOf(k))k++;return k}
+function go(k){const g=G;endTurn();g.k=k;const t=Math.max(0,g.seq[k][2]-.08);g.base=t;g.raw=-1;g.at=performance.now();g.hold=performance.now()+1500;drawSing();if(!g.ready)return;g.p.seekTo(t,true);g.p.playVideo()}
+function move(d){const g=G;let k;if(d>0){k=last(g.k)+1;if(k>=g.seq.length)k=0}else{k=first(g.k)-1;if(k<0)k=0;k=first(k)}go(k)}
+function endTurn(){if(!G||!G.turn)return;G.turn=null;const t=document.getElementById('turn');t.classList.remove('on');dockState()}
+function tick(){
+  const g=G;if(!g||!g.ready)return;
+  if(g.turn){const f=(performance.now()-g.turn.at)/g.turn.ms;document.querySelector('#turn i').style.width=Math.min(100,f*100)+'%';if(f>=1)go(g.turn.k);return}
+  if(!playing())return;
+  const t=est()-S.sing.off;
+  if(S.sing.mode!=='song'){const a=first(g.k),b=last(g.k);
+    if(est()>=g.end[b]-.02){g.p.pauseVideo();g.turn={k:a,at:performance.now(),ms:Math.max(1500,(g.end[b]-g.seq[a][2])*1100/S.sing.rate)};document.getElementById('turn').classList.add('on');dockState();return}
+    let k=a;while(k<b&&t>=g.seq[k+1][2])k++;if(k!==g.k){g.k=k}drawSing();return}
+  let k=0;while(k<g.seq.length-1&&t>=g.seq[k+1][2]-.05)k++;
+  g.gap=t<g.seq[0][2]-.1||t>g.end[k];g.k=g.gap&&t>g.end[k]&&k<g.seq.length-1?k+1:k;drawSing();
+}
+function dockState(){const g=G;if(!g)return;const $=id=>document.getElementById(id);
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.sing.mode));
+  $('gplay').textContent=g.turn?'Your turn':playing()?'Pause':'Play';$('gs').textContent=S.sing.rate+'×';
+  $('off').textContent=(S.sing.off>0?'+':'')+S.sing.off.toFixed(1)+' s'}
+function drawSing(force){
+  const g=G,q=g.seq[g.k],[v,l]=g.song.play[q[0]],L=g.song.lines[v],w=L[l].w[q[1]],gap=!!g.gap&&S.sing.mode==='song'&&playing();
+  const key=g.k+'|'+gap;if(!force&&key===g.shown)return;const moved=force||g.line!==q[0]||g.verse!==v;g.shown=key;
+  if(force||g.verse!==v){g.verse=v;
+    const ln=(x,li,f)=>`<p class="${f==='d'?'dev':'tel'}" lang="${f==='d'?'sa':'te'}">${x.w.map((c,ci)=>`<span data-w="${li}.${ci}">${esc(c[f])}</span>${c.s?' ':'<wbr>'}`).join('')}${x.end?` <b>${esc(f==='d'?x.end:x.end.replace(/[०-९]/g,n=>String.fromCharCode(n.charCodeAt(0)+0x300)))}</b>`.replace(/^ <b>-/,'<b>-'):''}</p>`;
+    document.getElementById('lyr').innerHTML=L.map((x,li)=>`<div class="ln" data-l="${li}">${S.script!=='tel'?ln(x,li,'d'):''}${S.script!=='dev'?ln(x,li,'t'):''}</div>`).join('');
+    document.querySelectorAll('#lyr [data-w]').forEach(e=>e.onclick=()=>{const[a,b]=e.dataset.w.split('.').map(Number),c=g.song.play[g.seq[g.k][0]];
+      const p=c[0]===v&&c[1]===a?g.seq[g.k][0]:g.song.play.findIndex(x=>x[0]===v&&x[1]===a);go(g.seq.findIndex(z=>z[0]===p&&z[1]===b))});
+    app.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===v))}
+  g.line=q[0];
+  document.querySelectorAll('.ln').forEach(e=>e.classList.toggle('on',+e.dataset.l===l));
+  document.querySelectorAll('#lyr [data-w]').forEach(e=>e.classList.toggle('cur',!gap&&e.dataset.w===l+'.'+q[1]));
+  const same=g.song.play.map((x,i)=>[x,i]).filter(([x])=>x[0]===v&&x[1]===l),n=same.findIndex(([,i])=>i===q[0])+1;
+  document.getElementById('where').textContent=same.length>1?`Refrain · ${n} of ${same.length}`:`Line ${l+1}`;
+  const te=S.script==='tel';
+  document.getElementById('now').innerHTML=gap?`<div class="m">Music</div><div class="r">${est()-S.sing.off>g.end[g.seq.length-1]?'End of the stotra':'Next: '+esc(w.r)}</div>`:`<div class="w ${te?'tel':'dev'}">${esc(te?w.ft:w.fd)}</div><div class="r">${esc(w.r)}</div><div class="m">${esc(w.m)}</div>`;
+  if(moved&&g.ready){const e=document.querySelector('.ln.on'),r=e.getBoundingClientRect(),top=document.querySelector('.stick').getBoundingClientRect().bottom,bot=document.getElementById('dock').getBoundingClientRect().top;
+    if(r.top<top+8||r.bottom>bot-8)window.scrollBy({top:r.top-top-12,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+}
+function rerender(){if(cur.view==='sing'){app.querySelectorAll('[data-script]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.script===S.script));drawSing(true);return}if(nav.hidden===false&&R.sid)drawReader();else if(cur.view==='ov')overview(cur.sid);else home()}
 let cur={view:'home'};
 function bind(sid){
   app.querySelectorAll('[data-script]').forEach(b=>b.onclick=()=>{S.script=b.dataset.script;save();rerender()});
@@ -252,6 +383,7 @@ function bind(sid){
   app.querySelectorAll('[data-ov]').forEach(b=>b.onclick=()=>{cur={view:'ov',sid:b.dataset.ov};R.sid=null;overview(b.dataset.ov)});
   app.querySelectorAll('[data-learn]').forEach(b=>b.onclick=()=>reader(sid,+b.dataset.learn));
   app.querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>{const l=FLAT[sid].filter(x=>st(sid,x.i)===1).map(x=>x.i);if(l.length)reader(sid,l[0],l)});
+  app.querySelectorAll('[data-sing]').forEach(b=>b.onclick=()=>sing(sid,+b.dataset.sing));
   app.querySelectorAll('[data-hide]').forEach(b=>b.onclick=()=>{R.hide=!R.hide;drawReader()});
   app.querySelectorAll('[data-meaning]').forEach(b=>b.onclick=()=>{S.meaning=!S.meaning;save();drawReader()});
   app.querySelectorAll('[data-words]').forEach(b=>b.onclick=()=>{S.words=!S.words;save();drawReader()});
@@ -260,7 +392,7 @@ function bind(sid){
   app.querySelectorAll('.hidden [data-line]').forEach(l=>l.onclick=()=>l.classList.toggle('shown'));
 }
 window.addEventListener('scroll',()=>{const b=app.querySelector('.bar');if(b)b.classList.toggle('scrolled',window.scrollY>4)},{passive:true});
-const h=(location.hash||'').slice(1);
-if(h&&byId(h)){cur={view:'ov',sid:h};overview(h)}else home();
+const [h,sub]=(location.hash||'').slice(1).split('/');
+if(h&&byId(h)){cur={view:'ov',sid:h};if(sub==='sing'&&byId(h).song)sing(h,0);else overview(h)}else home();
 })();
 </script>

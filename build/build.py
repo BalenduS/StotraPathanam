@@ -122,6 +122,8 @@ units=[]
 for i,(r,(m,g)) in enumerate(zip(raw['vagdevi'],VAGDEVI['v'])):
     units.append(mkunit(r['it'],'Verse %d'%(i+1),m,g,num(i+1)))
 out.append({'id':'vagdevi','name':'Vagdevi Stavah','dev':'वाग्देवीस्तवः','tel':'వాగ్దేవీస్తవః','by':'Sacchidananda Shivabhinava Nrisimha Bharati · Sringeri','intro':VAGDEVI['intro'],'refrain':VAGDEVI['refrain'],'note':'Also written Vagdevi Sthavam or Vagdevi Stavam.','groups':[{'name':'Verses','units':units}]})
+import song_vagdevi
+out[-1]['song']=song_vagdevi.build(dev,tel,lambda s:S.transliterate(prep(s),S.ITRANS,S.IAST),[u['dev'] for u in units],[u['tel'] for u in units])
 # reorder: Rudram, Guru, Aditya, Bhujangam (user's order)
 order={'ganesha':-1,'rudram':0,'guru':1,'aditya':2,'bhujangam':3,'shambhu':4,'subashtakam':5,'hanuman':6,'durga':7,'argala':8,'vagdevi':9}
 out.sort(key=lambda x:order[x['id']])
