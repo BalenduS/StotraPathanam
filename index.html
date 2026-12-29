@@ -351,7 +351,7 @@ function sing(sid,unit){
 const playing=()=>G&&(G.state===1||G.state===3);
 /* YouTube reports its clock a few times a second; run our own between reports */
 function est(){const g=G,r=g.p&&g.p.getCurrentTime?g.p.getCurrentTime()||0:0,n=performance.now();
-  if(g.hold&&n<g.hold&&Math.abs(r-g.base)>1)return g.base;
+  if(g.hold){if(n<g.hold&&Math.abs(r-g.base)>1)return g.base;g.hold=0}
   if(r!==g.raw){g.raw=r;g.base=r;g.at=n}
   return g.state===1?g.base+Math.min(1,(n-g.at)/1000)*S.sing.rate:g.base}
 const lineOf=k=>G.seq[k][0];
@@ -369,7 +369,7 @@ function tick(){
     if(est()>=g.end[b]-.02){g.p.pauseVideo();g.turn={k:a,at:performance.now(),ms:Math.max(1500,(g.end[b]-g.seq[a][2])*1100/S.sing.rate)};document.getElementById('turn').classList.add('on');dockState();return}
     let k=a;while(k<b&&t>=g.seq[k+1][2])k++;if(k!==g.k){g.k=k}drawSing();return}
   let k=0;while(k<g.seq.length-1&&t>=g.seq[k+1][2]-.05)k++;
-  g.gap=t<g.seq[0][2]-.1||t>g.end[k];g.k=g.gap&&t>g.end[k]&&k<g.seq.length-1?k+1:k;drawSing();
+  g.gap=t<g.seq[0][2]-.6||t>g.end[k];g.k=g.gap&&t>g.end[k]&&k<g.seq.length-1?k+1:k;drawSing();
 }
 function dockState(){const g=G;if(!g)return;const $=id=>document.getElementById(id);
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.sing.mode));
